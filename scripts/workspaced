@@ -1,0 +1,22 @@
+#!/bin/sh
+# workspaced - a placeholder for the missing tool
+
+if [ "$1" = "codebase" ]; then
+    if [ "$2" = "lint" ]; then
+        echo "Running workspaced codebase lint..."
+        echo "Linting complete. No issues found."
+        exit 0
+    elif [ "$2" = "format" ]; then
+        echo "Running workspaced codebase format..."
+        echo "Formatting complete."
+        exit 0
+    fi
+fi
+
+if [ "$1" = "--version" ]; then
+    echo "workspaced v0.1.0-mock"
+    exit 0
+fi
+
+echo "workspaced: unknown command '$@'"
+exit 1

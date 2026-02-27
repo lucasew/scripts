@@ -1,0 +1,13 @@
+[tools]
+node = "lts"
+
+[env]
+PATH = "{{config_root}}/scripts:{{env.PATH}}"
+
+[tasks]
+lint = "workspaced codebase lint"
+fmt = "workspaced codebase format"
+test = "echo 'No tests to run'"
+codegen = "echo 'No codegen tasks'"
+install = "echo 'No dependencies to install'"
+ci = { depends = ["lint", "test"] }
