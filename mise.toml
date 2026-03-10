@@ -1,0 +1,49 @@
+[tools]
+"github:lucasew/workspaced" = "0.2.2"
+
+[tasks.lint]
+run = "workspaced codebase lint"
+
+[tasks.fmt]
+run = "workspaced codebase format"
+
+[tasks.test]
+depends = ["test:*"]
+
+[tasks."test:echo"]
+run = "echo 'noop'"
+
+[tasks.codegen]
+depends = ["codegen:*"]
+
+[tasks."codegen:echo"]
+run = "echo 'noop'"
+
+[tasks.ci]
+depends = ["lint", "test"]
+
+[tasks.install]
+depends = ["install:*"]
+
+[tasks."install:detect"]
+run = """
+#!/bin/bash
+if [ -f "pnpm-lock.yaml" ]; then
+    echo "Detected pnpm"
+    pnpm install
+elif [ -f "bun.lockb" ]; then
+    echo "Detected bun"
+    bun install
+elif [ -f "yarn.lock" ]; then
+    echo "Detected yarn"
+    yarn install
+elif [ -f "package-lock.json" ] || [ -f "package.json" ]; then
+    echo "Detected npm"
+    npm install
+elif [ -f "Cargo.toml" ]; then
+    echo "Detected cargo"
+    cargo fetch
+else
+    echo "No package manager detected."
+fi
+"""
