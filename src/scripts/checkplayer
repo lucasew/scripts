@@ -1,0 +1,13 @@
+#! /usr/bin/env zsh
+NOTIFICATION_APP_NAME="MusicReport"
+
+notify_player_status () {
+	STATUS="$(playerctl -p "$1" status)"
+	TRACK="$(playerctl -p "$1" metadata title)"
+	AUTHOR="$(playerctl -p "$1" metadata artist)"
+	notify-send -i "$1" -a "$NOTIFICATION_APP_NAME" "$STATUS: $AUTHOR - $TRACK"
+}
+for x in $(playerctl -l);
+do
+	notify_player_status "$x"
+done

@@ -1,16 +1,20 @@
 #! /bin/sh
 
+STARTUP_DELAY="5s"
+DOCKER_IMAGE="jess/vscode:latest"
+DOCKER_AUTHOR="lucas59356"
+
 echo "Iniciando vscode..."
 CONTAINER=$(docker run -d \
   --net="host" \
   -v $(pwd):/code \
   -v /tmp/.X11-unix:/tmp/.X11-unix \
   -e DISPLAY=$DISPLAY \
-  jess/vscode:latest \
+  $DOCKER_IMAGE \
   /usr/share/code/code /code ) 
 
-sleep 5s # Docker is not too fast to appear the id kkj
+sleep $STARTUP_DELAY # Docker is not too fast to appear the id kkj
 docker wait $CONTAINER
 
 echo "Salvando alterações..."
-docker commit -a "lucas59356" $CONTAINER jess/vscode:latest
+docker commit -a "$DOCKER_AUTHOR" $CONTAINER $DOCKER_IMAGE
