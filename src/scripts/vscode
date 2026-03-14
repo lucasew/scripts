@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Load shared utilities
+# shellcheck source=/dev/null
+. "$(dirname "$0")/utils/error_handler.sh"
+
+trap 'report_error $LINENO "$BASH_COMMAND" "$?"' ERR
+
+readonly STARTUP_DELAY="5"
+readonly DOCKER_IMAGE="jess/vscode:latest"
+readonly DOCKER_AUTHOR="lucas59356"
+
+main() {
+    echo "Iniciando vscode..."
+
+    local container_id
+    container_id=$(docker run -d \
+      --net="host" \
+      -v "$(pwd)":/code \
+      -v /tmp/.X11-unix:/tmp/.X11-unix \
+      -e DISPLAY="${DISPLAY:-}" \
+      "$DOCKER_IMAGE" \
+      /usr/share/code/code /code)
+
+    # Wait for Docker container to fully spin up
+    sleep "$STARTUP_DELAY"
+
+    docker wait "$container_id"
+
+    echo "Salvando alterações..."
+    docker commit -a "$DOCKER_AUTHOR" "$container_id" "$DOCKER_IMAGE"
+}
+
+main

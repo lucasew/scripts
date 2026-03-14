@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Dependencies: playerctl, notify-send
+
+# Load shared utilities
+source "$(dirname "$0")/utils/error_handler.sh"
+
+trap 'report_error $LINENO "$BASH_COMMAND" "$?"' ERR
+
+readonly APP_NAME="MusicReport"
+
+# Function: report_player_status
+# Purpose: Fetches the metadata for a given player and sends a desktop notification.
+report_player_status() {
+    local player_name="$1"
+
+    local status
+    local track
+    local author
+
+    status="$(playerctl -p "$player_name" status || true)"
+    track="$(playerctl -p "$player_name" metadata title || true)"
+    author="$(playerctl -p "$player_name" metadata artist || true)"
+
+    notify-send -i "$player_name" -a "$APP_NAME" "$status: $author - $track"
+}
+
+main() {
+    local players
+    # Using array for bash words splitting.
+    # We use `|| true` because playerctl returns exit code 1 if no players are found,
+    # which would trigger set -e and fail the script.
+    players=($(playerctl -l || true))
+
+    for player in "${players[@]}"; do
+        # playerctl -l might return empty string if no players are found, skip it
+        if [[ -n "$player" ]]; then
+            report_player_status "$player"
+        fi
+    done
+}
+
+main
