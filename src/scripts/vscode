@@ -12,7 +12,7 @@ CONTAINER=$(docker run -d \
   -v /tmp/.X11-unix:/tmp/.X11-unix \
   -e DISPLAY=$DISPLAY \
   jess/vscode:latest \
-  /usr/share/code/code /code ) 
+  /usr/share/code/code /code )
 
 sleep 5s # Docker is not too fast to appear the id kkj
 
