@@ -1,10 +1,19 @@
 #! /usr/bin/env zsh
+
+# checkplayer: Fetches the current state (playing/paused) and metadata (title, artist)
+# of all active media players using `playerctl`. It then dispatches a desktop
+# notification using `notify-send` for each active player.
+# Dependencies: playerctl, notify-send.
+
+# Queries the MPRIS D-Bus interface in real-time to retrieve the current playback status,
+# track title, and artist from the specified player, then dispatches an OS-level notification.
 nplay () {
 	STATUS="$(playerctl -p $1 status)" 
 	TRACK="$(playerctl -p $1 metadata title)" 
 	AUTHOR="$(playerctl -p $1 metadata artist)" 
 	notify-send -i $1 -a "MusicReport" "$STATUS: $AUTHOR - $TRACK"
 }
+
 for x in $(playerctl -l);
 do
        	nplay $x

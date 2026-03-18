@@ -1,5 +1,10 @@
 #! /bin/sh
 
+# This script provisions an ephemeral Docker container running VS Code (jess/vscode),
+# mapping the host's current directory as the workspace and bridging the X11 socket
+# so the UI can render on the host display. Once closed, the container's state is
+# automatically committed to persist any configurations or extensions installed during the session.
+
 echo "Iniciando vscode..."
 CONTAINER=$(docker run -d \
   --net="host" \
@@ -10,7 +15,10 @@ CONTAINER=$(docker run -d \
   /usr/share/code/code /code ) 
 
 sleep 5s # Docker is not too fast to appear the id kkj
+
+# Blocks execution until the container exits (when the user closes VS Code)
 docker wait $CONTAINER
 
 echo "Salvando alterações..."
+# Persists any filesystem changes inside the container back to the base image
 docker commit -a "lucas59356" $CONTAINER jess/vscode:latest
